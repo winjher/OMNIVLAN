@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OmniVLAN Creator Hub — Admissions Office Edition</title>
+<style>
+  :root {
+    --bg: #FFFFFF;
+    --bg-subtle: #F8FAFC;
+    --bg-canvas: #FCFDFE;
+    --border: #E2E8F0;
+    --border-strong: #CBD5E1;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --lavender: #7E57C2;
+    --lavender-light: #9575CD;
+    --lavender-soft: #F3EEFA;
+    --lavender-border: #D1C4E9;
+    --green: #7CB342;
+    --green-light: #8BC34A;
+    --green-soft: #F1F8E9;
+    --danger: #E53935;
+    --danger-soft: #FFEBEE;
+    --amber: #F59E0B;
+    --amber-soft: #FFFBEB;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 6px 18px rgba(126, 87, 194, 0.10);
+    --radius: 10px;
+    --radius-sm: 7px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+  }
+
+  /* Layout Shell */
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    width: 100%;
+  }
+
+  /* Top Navigation Bar */
+  .topbar {
+    height: 58px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    gap: 12px;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--lavender), var(--lavender-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(126,87,194,0.28);
+  }
+  .brand-text h1 {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-text span {
+    font-size: 11px;
+    color: var(--lavender);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green-light);
+    display: inline-block;
+    box-shadow: 0 0 0 3px var(--green-soft);
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--lavender);
+    border-color: var(--lavender);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #6d46b4; border-color: #6d46b4; }
+  .btn-success {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .btn-success:hover { background: #689F38; border-color: #689F38; }
+  .btn-soft {
+    background: var(--lavender-soft);
+    border-color: var(--lavender-border);
+    color: var(--lavender);
+  }
+  .btn-soft:hover { background: #EAE1F7; }
+  .btn-danger {
+    background: var(--danger-soft);
+    border-color: #FFCDD2;
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: #FFEBEE; border-color: #EF9A9A; }
+  .btn-active {
+    background: var(--lavender-soft);
+    border-color: var(--lavender);
+    color: var(--lavender);
+    box-shadow: 0 0 0 2px rgba(126,87,194,0.15);
+  }
+
+  /* Main Split-Pane Workspace */
+  .workspace {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Left Palette Sidebar */
+  .sidebar-left {
+    width: 242px;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+  .panel-section {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .palette-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: grab;
+    background: var(--bg);
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+  .palette-item:hover {
+    border-color: var(--lavender-light);
+    background: var(--lavender-soft);
+    transform: translateY(-1px);
+  }
+  .palette-item:active { cursor: grabbing; }
+  .palette-item span {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .cable-options {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cable-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cable-btn:hover { background: var(--bg-subtle); }
+  .cable-btn.active {
+    border-color: var(--lavender);
+    background: var(--lavender-soft);
+    color: var(--lavender);
+  }
+  .cable-swatch {
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .vlan-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .vlan-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    font-size: 11px;
+  }
+  .vlan-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .vlan-pill strong { color: var(--text); font-weight: 700; min-width: 50px; }
+  .vlan-pill span { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Center Canvas Area */
+  .canvas-wrapper {
+    flex: 1;
+    position: relative;
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(#CBD5E1 1px, transparent 1px);
+    background-size: 22px 22px;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .canvas-banner {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 10;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .canvas-chip {
+    pointer-events: auto;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(4px);
+  }
+  .canvas-chip.mode-cable {
+    border-color: var(--lavender);
+    background: var(--lavender-soft);
+    color: var(--lavender);
+  }
+  .canvas-chip.mode-sim {
+    border-color: var(--green);
+    background: var(--green-soft);
+    color: #558B2F;
+  }
+
+  #network-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: auto;
+  }
+  #nodes-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Draggable Canvas Nodes */
+  .net-node {
+    position: absolute;
+    width: 116px;
+    padding: 8px 6px 7px;
+    border-radius: var(--radius);
+    background: #FFFFFF;
+    border: 1.5px solid var(--border-strong);
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: move;
+    pointer-events: auto;
+    user-select: none;
+    transform: translate(-50%, -50%);
+    transition: box-shadow 0.15s, border-color 0.15s;
+  }
+  .net-node:hover {
+    border-color: var(--lavender-light);
+    box-shadow: var(--shadow-md);
+  }
+  .net-node.selected {
+    border-color: var(--lavender);
+    box-shadow: 0 0 0 3px rgba(126, 87, 194, 0.2), var(--shadow-md);
+  }
+  .net-node.cable-source {
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgba(124, 179, 66, 0.28);
+  }
+  .node-vlan-badge {
+    position: absolute;
+    top: -9px;
+    right: -6px;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+    color: #fff;
+    letter-spacing: 0.02em;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+  }
+  .node-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    max-width: 104px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .node-ip {
+    font-size: 9.5px;
+    font-family: var(--mono);
+    color: var(--text-muted);
+  }
+
+  /* Bottom Simulation Log Drawer inside Canvas */
+  .sim-console {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    background: rgba(255,255,255,0.96);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+    z-index: 12;
+    overflow: hidden;
+    transition: max-height 0.2s ease;
+  }
+  .sim-console-header {
+    padding: 7px 12px;
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .sim-console-body {
+    max-height: 118px;
+    overflow-y: auto;
+    padding: 8px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .sim-console.collapsed .sim-console-body { display: none; }
+  .log-ok { color: #558B2F; font-weight: 600; }
+  .log-info { color: var(--lavender); }
+  .log-drop { color: var(--danger); font-weight: 600; }
+  .log-muted { color: var(--text-muted); }
+
+  /* Right Panel: AI Assistant / Inspector / CLI */
+  .sidebar-right {
+    width: 370px;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 11px 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--lavender);
+    background: var(--bg);
+    border-bottom-color: var(--lavender);
+  }
+  .tab-pane {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tab-pane.active { display: flex; }
+
+  /* AI Chat */
+  .ai-chips {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: var(--bg-subtle);
+  }
+  .chip-btn {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--lavender-border);
+    background: #FFFFFF;
+    color: var(--lavender);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .chip-btn:hover {
+    background: var(--lavender-soft);
+    border-color: var(--lavender);
+  }
+  .office-adapter {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+  }
+  .office-adapter label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .office-adapter select {
+    flex: 1;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 11.5px;
+    color: var(--text);
+    background: var(--bg-subtle);
+  }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .msg {
+    padding: 9px 11px;
+    border-radius: var(--radius);
+    font-size: 12px;
+    line-height: 1.48;
+    max-width: 95%;
+  }
+  .msg-ai {
+    background: var(--lavender-soft);
+    border: 1px solid var(--lavender-border);
+    color: var(--text);
+    align-self: flex-start;
+  }
+  .msg-user {
+    background: var(--green-soft);
+    border: 1px solid #DCEDC8;
+    color: #33691E;
+    align-self: flex-end;
+    font-weight: 500;
+  }
+  .msg pre {
+    margin-top: 6px;
+    padding: 7px 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 10px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .chat-input-bar {
+    padding: 10px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    background: var(--bg);
+  }
+  .chat-input-bar input {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    outline: none;
+  }
+  .chat-input-bar input:focus {
+    border-color: var(--lavender);
+    box-shadow: 0 0 0 2px rgba(126,87,194,0.14);
+  }
+
+  /* Inspector Form */
+  .inspector-body {
+    padding: 14px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .form-group label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+  .form-group input, .form-group select {
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--lavender);
+  }
+  .empty-state {
+    text-align: center;
+    padding: 36px 16px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+
+  /* CLI Output Panel */
+  .cli-toolbar {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--bg-subtle);
+  }
+  .cli-output {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    background: #F8FAFC;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    color: #1E293B;
+    white-space: pre;
+    border-top: none;
+  }
+
+  /* Modal (Hospital -> Admissions Mapping & Alerts) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 820px;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .modal-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--lavender-soft);
+  }
+  .modal-header h2 {
+    font-size: 15px;
+    color: var(--lavender);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+  .mapping-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .mapping-table th {
+    text-align: left;
+    padding: 9px 10px;
+    background: var(--bg-subtle);
+    border-bottom: 2px solid var(--border);
+    color: var(--text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .mapping-table td {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #1E293B;
+    color: #fff;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 200;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .sidebar-right { width: 320px; }
+    .sidebar-left { width: 200px; }
+  }
+  @media (max-width: 820px) {
+    html, body { overflow: auto; }
+    .workspace { flex-direction: column; overflow: visible; }
+    .sidebar-left, .sidebar-right { width: 100%; border: none; border-bottom: 1px solid var(--border); }
+    .canvas-wrapper { min-height: 460px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="6" height="5" rx="1"/>
+          <rect x="16" y="3" width="6" height="5" rx="1"/>
+          <rect x="9" y="16" width="6" height="5" rx="1"/>
+          <path d="M5 8v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/>
+          <path d="M12 13v3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>OmniVLAN Creator Hub</h1>
+        <span><i class="status-dot"></i> Admissions Office Edition (from Hospital Template)</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-soft" id="btn-open-mapping" title="View Hospital to Admissions VLAN Mapping">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        VLAN Mapping Table
+      </button>
+      <button class="btn btn-success" id="btn-run-sim">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Run Simulation
+      </button>
+      <button class="btn" id="btn-export-html" title="Download standalone HTML snapshot">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export HTML
+      </button>
+      <button class="btn" id="btn-reset" title="Reset to default Admissions Office template">
+        Reset Template
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="workspace">
+    <!-- Left Device Palette -->
+    <aside class="sidebar-left">
+      <div class="panel-section">
+        <div class="section-title">
+          <span>Device Palette (Drag)</span>
+          <span style="color:var(--lavender);font-size:10px;">9 objects</span>
+        </div>
+        <div class="palette-grid" id="device-palette">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">Cabling &amp; Tools</div>
+        <div class="cable-options">
+          <button class="cable-btn" data-cable="straight" id="tool-cable-straight">
+            <span class="cable-swatch" style="background:#7CB342;"></span>
+            Copper Straight (Access)
+          </button>
+          <button class="cable-btn" data-cable="crossover" id="tool-cable-crossover">
+            <span class="cable-swatch" style="background:#F59E0B; border-top:2px dashed #F59E0B;"></span>
+            Copper Crossover
+          </button>
+          <button class="cable-btn" data-cable="trunk" id="tool-cable-trunk">
+            <span class="cable-swatch" style="background:#7E57C2; height:4px;"></span>
+            Fiber Trunk (802.1Q)
+          </button>
+          <button class="btn btn-danger" id="btn-clear-links" style="margin-top:4px; justify-content:center;">
+            Clear All Links
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-title">Admissions VLAN Legend</div>
+        <div class="vlan-legend" id="vlan-legend">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Interactive Canvas -->
+    <main class="canvas-wrapper" id="canvas-wrapper">
+      <div class="canvas-banner">
+        <div class="canvas-chip" id="mode-indicator">
+          <span class="status-dot"></span> Select / Drag Mode — Click node to inspect
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="canvas-chip" id="btn-sim-acl" style="cursor:pointer; border-color:#FFCDD2; color:var(--danger);">
+            Test Guest → DB ACL Drop
+          </button>
+        </div>
+      </div>
+
+      <svg id="network-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="nodes-layer"></div>
+
+      <!-- Live Simulation Trace Console -->
+      <div class="sim-console" id="sim-console">
+        <div class="sim-console-header" id="sim-console-toggle">
+          <span>Live Packet Trace Console (ICMP / 802.1Q / ACL)</span>
+          <span style="color:var(--text-muted); font-size:10.5px;">Click to toggle</span>
+        </div>
+        <div class="sim-console-body" id="sim-log">
+          <div class="log-muted">[SYSTEM] Admissions Office VLAN Topology loaded from Hospital Reference Template.</div>
+          <div class="log-info">[INFO] Click "Run Simulation" to trace packets across VLAN 10 → Core L3 Switch → Gateway → VLAN 20 Applicant DB.</div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Right Panel: AI Assistant / Inspector / CLI -->
+    <aside class="sidebar-right">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="ai">AI Assistant</button>
+        <button class="tab-btn" data-tab="inspector">Inspector</button>
+        <button class="tab-btn" data-tab="cli">Cisco CLI</button>
+      </div>
+
+      <!-- AI Assistant Tab -->
+      <div class="tab-pane active" id="tab-ai">
+        <div class="office-adapter">
+          <label for="office-select">Adapt Template:</label>
+          <select id="office-select">
+            <option value="admissions">Admissions Office (Active)</option>
+            <option value="marketing">Marketing Office</option>
+            <option value="dhrd">DHRD (Human Resources)</option>
+            <option value="admin">Admin &amp; Executive</option>
+            <option value="registrar">Registrar Office</option>
+            <option value="basiced">Basic Education</option>
+            <option value="psychlab">Psychology Laboratory</option>
+          </select>
+        </div>
+        <div class="ai-chips">
+          <button class="chip-btn" data-prompt="Generate Admissions Cisco IOS CLI">Generate Admissions CLI</button>
+          <button class="chip-btn" data-prompt="Simulate Packet Flow (Ping Test)">Simulate Ping Test</button>
+          <button class="chip-btn" data-prompt="Show Security ACLs for Testing Lab">Testing Lab ACLs</button>
+          <button class="chip-btn" data-prompt="Explain Hospital to Admissions mapping">Hospital Mapping</button>
+        </div>
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg msg-ai">
+            <strong>OmniVLAN AI Architect</strong><br/>
+            Welcome! I've adapted the <strong>Hospital VLAN Template</strong> for your <strong>Admissions Office</strong> free-trial simulation. Ask me to generate CLI configs, verify ACLs protecting the Applicant Database (VLAN 20), or rename VLANs for another office.
+          </div>
+        </div>
+        <div class="chat-input-bar">
+          <input type="text" id="chat-input" placeholder="Ask AI about VLANs, ACLs, trunks, or offices..." />
+          <button class="btn btn-primary" id="btn-chat-send">Send</button>
+        </div>
+      </div>
+
+      <!-- Inspector Tab -->
+      <div class="tab-pane" id="tab-inspector">
+        <div class="inspector-body" id="inspector-content">
+          <div class="empty-state">
+            Select any device on the canvas to inspect and edit its <strong>Name, VLAN ID, IP Address, Subnet Mask,</strong> and <strong>Default Gateway</strong>.
+          </div>
+        </div>
+      </div>
+
+      <!-- Cisco CLI Tab -->
+      <div class="tab-pane" id="tab-cli">
+        <div class="cli-toolbar">
+          <button class="btn btn-primary" id="btn-copy-cli">Copy CLI</button>
+          <button class="btn" id="btn-export-txt">Export .txt</button>
+          <button class="btn" id="btn-export-json">Export .json</button>
+        </div>
+        <div class="cli-output" id="cli-output"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Hospital -> Admissions Mapping Modal -->
+<div class="modal-backdrop" id="mapping-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Hospital VLAN Template → Admissions Office Mapping</h2>
+      <button class="btn" id="btn-close-mapping">Close</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12.5px; color:var(--text-muted); margin-bottom:12px;">
+        Below is how the strict isolation, QoS, and security tiers of the reference <strong>Hospital VLAN Template</strong> were mapped directly to the <strong>Admissions Office</strong>.
+      </p>
+      <table class="mapping-table">
+        <thead>
+          <tr>
+            <th>VLAN ID</th>
+            <th>Hospital Source Template</th>
+            <th>Admissions Office Target</th>
+            <th>Subnet / Gateway</th>
+            <th>Security Policy</th>
+          </tr>
+        </thead>
+        <tbody id="mapping-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+(() => {
+  /* ======================================================================
+   * 1. DATA & TEMPLATES
+   * ====================================================================== */
+  const VLAN_MAP = [
+    { id: 10, color: '#7CB342', hospital: 'ER Triage', admissions: 'Front Desk & Inquiry Kiosks', subnet: '192.168.10.0/24', gw: '192.168.10.1', policy: 'High availability, QoS for VoIP & inquiry terminals' },
+    { id: 20, color: '#7E57C2', hospital: 'Patient Records / EMR', admissions: 'Applicant Database & Verification', subnet: '192.168.20.0/24', gw: '192.168.20.1', policy: 'Strict ACLs — isolated from Guest Wi-Fi & Testing Lab' },
+    { id: 30, color: '#26A69A', hospital: 'Doctor / Nurse Stations', admissions: 'Counseling & Interview Rooms', subnet: '192.168.30.0/24', gw: '192.168.30.1', policy: 'Authenticated staff access to Applicant DB (TCP 443)' },
+    { id: 40, color: '#F59E0B', hospital: 'Pharmacy & Lab', admissions: 'Entrance Exam & Testing Lab', subnet: '192.168.40.0/24', gw: '192.168.40.1', policy: 'Exam-only whitelist; outbound internet restricted' },
+    { id: 50, color: '#94A3B8', hospital: 'Guest / Lobby Wi-Fi', admissions: 'Applicant & Parent Guest Wi-Fi', subnet: '192.168.50.0/24', gw: '192.168.50.1', policy: 'Internet-only; explicit DENY to VLAN 20, 30, 99' },
+    { id: 99, color: '#5E35B1', hospital: 'IT Management', admissions: 'Network Admin & CCTV Security', subnet: '192.168.99.0/24', gw: '192.168.99.1', policy: 'Native VLAN; SSH/SNMP management & NVR stream' }
+  ];
+
+  const OFFICE_ADAPTATIONS = {
+    admissions: { title: 'Admissions Office', v10: 'Front Desk & Inquiry Kiosks', v20: 'Applicant Database & Verification', v30: 'Counseling & Interview Rooms', v40: 'Entrance Exam & Testing Lab', v50: 'Applicant & Parent Guest Wi-Fi', v99: 'Network Admin & CCTV Security' },
+    marketing:  { title: 'Marketing Office', v10: 'Campaign Reception', v20: 'Brand Assets & CRM Server', v30: 'Creative & Video Editing', v40: 'Social Media Analytics Lab', v50: 'Client & Media Guest Wi-Fi', v99: 'IT Mgmt & NAS Backup' },
+    dhrd:       { title: 'DHRD (Human Resources)', v10: 'HR Helpdesk Kiosk', v20: 'Payroll & Employee Records', v30: 'Recruitment Interview Pods', v40: 'Onboarding & Training Room', v50: 'Applicant Lobby Wi-Fi', v99: 'IT Mgmt & Biometrics' },
+    admin:      { title: 'Admin & Executive', v10: 'Executive Reception', v20: 'Finance & Audit Vault', v30: 'Boardroom & Directors', v40: 'Document Control Center', v50: 'VIP Visitor Wi-Fi', v99: 'IT Mgmt & CCTV' },
+    registrar:  { title: 'Registrar Office', v10: 'Student Request Counters', v20: 'SIS & Transcript Database', v30: 'Records Evaluation Desks', v40: 'Archiving & Scanning Bay', v50: 'Student Queue Wi-Fi', v99: 'IT Mgmt & CCTV' },
+    basiced:    { title: 'Basic Education', v10: 'Faculty Lounge & Gate', v20: 'Grading & LMS Server', v30: 'Classroom Teacher APs', v40: 'Computer & STEM Lab', v50: 'Parent Waiting Wi-Fi', v99: 'IT Mgmt & Bell System' },
+    psychlab:   { title: 'Psychology Laboratory', v10: 'Lab Check-In Desk', v20: 'Assessment & Scoring Server', v30: 'Observation & Counseling', v40: 'Biofeedback & Testing PCs', v50: 'Subject Waiting Wi-Fi', v99: 'IT Mgmt & Lab CCTV' }
+  };
+
+  const DEVICE_TYPES = [
+    { type: 'router',   label: 'Router',      defaultVlan: 99, prefix: 'R' },
+    { type: 'l3switch', label: 'L3 Switch',   defaultVlan: 99, prefix: 'SW-CORE' },
+    { type: 'l2switch', label: 'L2 Switch',   defaultVlan: 99, prefix: 'SW-ACC' },
+    { type: 'pc',       label: 'PC / Kiosk',  defaultVlan: 10, prefix: 'KIOSK' },
+    { type: 'laptop',   label: 'Laptop',      defaultVlan: 30, prefix: 'LT' },
+    { type: 'phone',    label: 'IP Phone',    defaultVlan: 10, prefix: 'VOIP' },
+    { type: 'ap',       label: 'Wireless AP', defaultVlan: 50, prefix: 'AP' },
+    { type: 'server',   label: 'Server',      defaultVlan: 20, prefix: 'SRV' },
+    { type: 'printer',  label: 'Printer',     defaultVlan: 30, prefix: 'PRT' }
+  ];
+
+  const getVlanMeta = (vlanId) => VLAN_MAP.find(v => v.id === Number(vlanId)) || VLAN_MAP[0];
+
+  /* Inline SVG Icons (100% offline, crisp stroke style) */
+  function getDeviceIcon(type, color = '#7E57C2') {
+    const s = `stroke="${color}" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"`;
+    switch (type) {
+      case 'router':
+        return `<svg width="28" height="28" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" ${s} fill="#F3EEFA"/><path d="M8 12h8M12 8v8M9 9l6 6M15 9l-6 6" ${s} stroke-width="1.5"/></svg>`;
+      case 'l3switch':
+        return `<svg width="28" height="28" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2" ${s} fill="#F3EEFA"/><path d="M7 10h4M13 14h4M9 8l2 2-2 2M15 12l-2 2 2 2" ${s} stroke-width="1.5"/></svg>`;
+      case 'l2switch':
+        return `<svg width="28" height="28" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="2" ${s} fill="#F1F8E9"/><path d="M6 12h12M8 10l-2 2 2 2M16 10l2 2-2 2" ${s} stroke-width="1.5"/></svg>`;
+      case 'pc':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" ${s}/><path d="M8 20h8M12 16v4" ${s}/></svg>`;
+      case 'laptop':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.5" ${s}/><path d="M2 19h20" ${s}/></svg>`;
+      case 'phone':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2" ${s}/><path d="M9 8h6M9 12h2M13 12h2M9 15h2M13 15h2" ${s}/></svg>`;
+      case 'ap':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0" ${s}/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" ${s}/><circle cx="12" cy="19" r="1.4" fill="${color}"/></svg>`;
+      case 'server':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="7" rx="1.5" ${s} fill="#F3EEFA"/><rect x="4" y="14" width="16" height="7" rx="1.5" ${s} fill="#F3EEFA"/><circle cx="8" cy="6.5" r="1" fill="${color}"/><circle cx="8" cy="17.5" r="1" fill="#7CB342"/></svg>`;
+      case 'printer':
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><path d="M6 9V3h12v6" ${s}/><rect x="3" y="9" width="18" height="8" rx="2" ${s}/><rect x="6" y="14" width="12" height="7" rx="1" ${s} fill="#fff"/></svg>`;
+      default:
+        return `<svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" ${s}/></svg>`;
+    }
+  }
+
+  /* ======================================================================
+   * 2. STATE & DEFAULT ADMISSIONS TOPOLOGY
+   * ====================================================================== */
+  let state = {
+    nodes: [],
+    links: [],
+    selectedNodeId: null,
+    cableMode: null,      // null | 'straight' | 'crossover' | 'trunk'
+    cableSourceId: null,
+    isSimulating: false,
+    nextSeq: 100
+  };
+
+  function getDefaultAdmissionsTopology() {
+    return {
+      nodes: [
+        { id: 'r1',    type: 'router',   name: 'R1-ADM-GATEWAY', vlan: 99, ip: '192.168.99.1',  mask: '255.255.255.0', gw: '—',            x: 420, y: 84 },
+        { id: 'core',  type: 'l3switch', name: 'SW-CORE-ADM',    vlan: 99, ip: '192.168.99.2',  mask: '255.255.255.0', gw: '192.168.99.1', x: 420, y: 204 },
+        { id: 'acc1',  type: 'l2switch', name: 'SW-ACC-1',       vlan: 10, ip: '192.168.99.11', mask: '255.255.255.0', gw: '192.168.99.1', x: 200, y: 318 },
+        { id: 'acc2',  type: 'l2switch', name: 'SW-ACC-2',       vlan: 40, ip: '192.168.99.12', mask: '255.255.255.0', gw: '192.168.99.1', x: 640, y: 318 },
+        { id: 'kiosk', type: 'pc',       name: 'KIOSK-FRONT-1',  vlan: 10, ip: '192.168.10.10', mask: '255.255.255.0', gw: '192.168.10.1', x: 95,  y: 448 },
+        { id: 'db',    type: 'server',   name: 'SRV-APPLICANT',  vlan: 20, ip: '192.168.20.10', mask: '255.255.255.0', gw: '192.168.20.1', x: 235, y: 448 },
+        { id: 'couns', type: 'laptop',   name: 'LT-COUNSEL-1',   vlan: 30, ip: '192.168.30.15', mask: '255.255.255.0', gw: '192.168.30.1', x: 375, y: 448 },
+        { id: 'exam',  type: 'pc',       name: 'PC-EXAM-LAB1',   vlan: 40, ip: '192.168.40.20', mask: '255.255.255.0', gw: '192.168.40.1', x: 540, y: 448 },
+        { id: 'ap',    type: 'ap',       name: 'AP-GUEST-WIFI',  vlan: 50, ip: '192.168.50.5',  mask: '255.255.255.0', gw: '192.168.50.1', x: 690, y: 448 },
+        { id: 'nvr',   type: 'server',   name: 'CCTV-NVR-ADM',   vlan: 99, ip: '192.168.99.50', mask: '255.255.255.0', gw: '192.168.99.1', x: 760, y: 204 }
+      ],
+      links: [
+        { id: 'l1', from: 'r1',   to: 'core',  type: 'trunk',    label: '802.1Q Trunk' },
+        { id: 'l2', from: 'core', to: 'acc1',  type: 'trunk',    label: '802.1Q Trunk' },
+        { id: 'l3', from: 'core', to: 'acc2',  type: 'trunk',    label: '802.1Q Trunk' },
+        { id: 'l4', from: 'core', to: 'nvr',   type: 'straight', label: 'VLAN 99' },
+        { id: 'l5', from: 'acc1', to: 'kiosk', type: 'straight', label: 'VLAN 10' },
+        { id: 'l6', from: 'acc1', to: 'db',    type: 'straight', label: 'VLAN 20' },
+        { id: 'l7', from: 'acc1', to: 'couns', type: 'straight', label: 'VLAN 30' },
+        { id: 'l8', from: 'acc2', to: 'exam',  type: 'straight', label: 'VLAN 40' },
+        { id: 'l9', from: 'acc2', to: 'ap',    type: 'straight', label: 'VLAN 50' }
+      ]
+    };
+  }
+
+  /* ======================================================================
+   * 3. DOM REFERENCES
+   * ====================================================================== */
+  const canvasWrapper = document.getElementById('canvas-wrapper');
+  const svgLayer = document.getElementById('network-svg');
+  const nodesLayer = document.getElementById('nodes-layer');
+  const paletteEl = document.getElementById('device-palette');
+  const vlanLegendEl = document.getElementById('vlan-legend');
+  const mappingTbody = document.getElementById('mapping-tbody');
+  const inspectorEl = document.getElementById('inspector-content');
+  const cliOutputEl = document.getElementById('cli-output');
+  const simLogEl = document.getElementById('sim-log');
+  const modeIndicator = document.getElementById('mode-indicator');
+  const chatMessages = document.getElementById('chat-messages');
+  const chatInput = document.getElementById('chat-input');
+  const toastEl = document.getElementById('toast');
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  function addLog(text, cls = 'log-muted') {
+    const div = document.createElement('div');
+    div.className = cls;
+    const now = new Date().toLocaleTimeString([], { hour12: false });
+    div.textContent = `[${now}] ${text}`;
+    simLogEl.appendChild(div);
+    simLogEl.scrollTop = simLogEl.scrollHeight;
+  }
+
+  /* ======================================================================
+   * 4. RENDER PALETTE, LEGEND, MAPPING TABLE
+   * ====================================================================== */
+  function initStaticUI() {
+    // Device Palette
+    paletteEl.innerHTML = '';
+    DEVICE_TYPES.forEach(d => {
+      const el = document.createElement('div');
+      el.className = 'palette-item';
+      el.draggable = true;
+      el.dataset.type = d.type;
+      el.innerHTML = `${getDeviceIcon(d.type, '#7E57C2')}<span>${d.label}</span>`;
+      el.addEventListener('dragstart', (e) => {
+        e.dataTransfer.setData('text/plain', d.type);
+      });
+      // Also allow click-to-add for touch devices
+      el.addEventListener('click', () => {
+        const rect = canvasWrapper.getBoundingClientRect();
+        spawnNode(d.type, rect.width / 2 + (Math.random() * 80 - 40), rect.height / 2 + (Math.random() * 60 - 30));
+      });
+      paletteEl.appendChild(el);
+    });
+
+    // VLAN Legend
+    vlanLegendEl.innerHTML = VLAN_MAP.map(v => `
+      <div class="vlan-pill" title="${v.admissions} (${v.subnet})">
+        <span class="vlan-dot" style="background:${v.color};"></span>
+        <strong>VLAN ${v.id}</strong>
+        <span>${v.admissions}</span>
+      </div>
+    `).join('');
+
+    // Modal Table
+    mappingTbody.innerHTML = VLAN_MAP.map(v => `
+      <tr>
+        <td><span class="badge" style="background:${v.color};">VLAN ${v.id}</span></td>
+        <td style="color:var(--text-muted);">${v.hospital}</td>
+        <td><strong>${v.admissions}</strong></td>
+        <td style="font-family:var(--mono); font-size:11px;">${v.subnet}<br/><span style="color:var(--text-muted);">GW: ${v.gw}</span></td>
+        <td style="font-size:11.5px;">${v.policy}</td>
+      </tr>
+    `).join('');
+  }
+
+  /* ======================================================================
+   * 5. CANVAS RENDERING (NODES + SVG LINKS)
+   * ====================================================================== */
+  function renderLinks() {
+    svgLayer.innerHTML = '';
+    const ns = 'http://www.w3.org/2000/svg';
+
+    state.links.forEach(link => {
+      const a = state.nodes.find(n => n.id === link.from);
+      const b = state.nodes.find(n => n.id === link.to);
+      if (!a || !b) return;
+
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', a.x);
+      line.setAttribute('y1', a.y);
+      line.setAttribute('x2', b.x);
+      line.setAttribute('y2', b.y);
+
+      let stroke = '#7CB342';
+      let width = '2.4';
+      let dash = '';
+      if (link.type === 'trunk') { stroke = '#7E57C2'; width = '3.6'; }
+      else if (link.type === 'crossover') { stroke = '#F59E0B'; width = '2.6'; dash = '6,4'; }
+
+      line.setAttribute('stroke', stroke);
+      line.setAttribute('stroke-width', width);
+      if (dash) line.setAttribute('stroke-dasharray', dash);
+      line.setAttribute('stroke-linecap', 'round');
+      line.style.cursor = 'pointer';
+      line.addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.links = state.links.filter(l => l.id !== link.id);
+        renderLinks();
+        updateCLI();
+        addLog(`Removed link between ${a.name} and ${b.name}.`, 'log-muted');
+      });
+      svgLayer.appendChild(line);
+
+      // Link label badge
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      const g = document.createElementNS(ns, 'g');
+      const rect = document.createElementNS(ns, 'rect');
+      const txt = link.label || (link.type === 'trunk' ? '802.1Q Trunk' : link.type);
+      const w = txt.length * 5.8 + 10;
+      rect.setAttribute('x', mx - w / 2);
+      rect.setAttribute('y', my - 8);
+      rect.setAttribute('width', w);
+      rect.setAttribute('height', 15);
+      rect.setAttribute('rx', 7);
+      rect.setAttribute('fill', '#FFFFFF');
+      rect.setAttribute('stroke', stroke);
+      rect.setAttribute('stroke-width', '1');
+      const text = document.createElementNS(ns, 'text');
+      text.setAttribute('x', mx);
+      text.setAttribute('y', my + 3);
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '9');
+      text.setAttribute('font-weight', '700');
+      text.setAttribute('fill', stroke);
+      text.textContent = txt;
+      g.appendChild(rect);
+      g.appendChild(text);
+      svgLayer.appendChild(g);
+    });
+  }
+
+  function renderNodes() {
+    nodesLayer.innerHTML = '';
+    state.nodes.forEach(node => {
+      const meta = getVlanMeta(node.vlan);
+      const el = document.createElement('div');
+      el.className = 'net-node';
+      if (state.selectedNodeId === node.id) el.classList.add('selected');
+      if (state.cableSourceId === node.id) el.classList.add('cable-source');
+      el.style.left = `${node.x}px`;
+      el.style.top = `${node.y}px`;
+      el.dataset.id = node.id;
+
+      el.innerHTML = `
+        <span class="node-vlan-badge" style="background:${meta.color};">VLAN ${node.vlan}</span>
+        ${getDeviceIcon(node.type, meta.color)}
+        <div class="node-name" title="${node.name}">${node.name}</div>
+        <div class="node-ip">${node.ip}</div>
+      `;
+
+      // Dragging logic
+      let dragging = false, moved = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      const onDown = (e) => {
+        if (e.button && e.button !== 0) return;
+        e.stopPropagation();
+        const pt = e.touches ? e.touches[0] : e;
+        dragging = true;
+        moved = false;
+        startX = pt.clientX;
+        startY = pt.clientY;
+        origX = node.x;
+        origY = node.y;
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+        document.addEventListener('touchmove', onMove, { passive: false });
+        document.addEventListener('touchend', onUp);
+      };
+
+      const onMove = (e) => {
+        if (!dragging) return;
+        if (e.touches) e.preventDefault();
+        const pt = e.touches ? e.touches[0] : e;
+        const dx = pt.clientX - startX;
+        const dy = pt.clientY - startY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+        if (moved && !state.cableMode) {
+          const rect = canvasWrapper.getBoundingClientRect();
+          node.x = Math.max(60, Math.min(rect.width - 60, origX + dx));
+          node.y = Math.max(55, Math.min(rect.height - 90, origY + dy));
+          el.style.left = `${node.x}px`;
+          el.style.top = `${node.y}px`;
+          renderLinks();
+        }
+      };
+
+      const onUp = () => {
+        dragging = false;
+        document.removeEventListener('mousemove', onMove);
+        document.removeEventListener('mouseup', onUp);
+        document.removeEventListener('touchmove', onMove);
+        document.removeEventListener('touchend', onUp);
+        if (!moved) handleNodeClick(node.id);
+      };
+
+      el.addEventListener('mousedown', onDown);
+      el.addEventListener('touchstart', onDown, { passive: true });
+      nodesLayer.appendChild(el);
+    });
+  }
+
+  function handleNodeClick(id) {
+    if (state.cableMode) {
+      if (!state.cableSourceId) {
+        state.cableSourceId = id;
+        const src = state.nodes.find(n => n.id === id);
+        modeIndicator.textContent = `Cable (${state.cableMode}): Select destination from ${src.name}`;
+        renderNodes();
+      } else if (state.cableSourceId !== id) {
+        const src = state.nodes.find(n => n.id === state.cableSourceId);
+        const dst = state.nodes.find(n => n.id === id);
+        const exists = state.links.some(l => (l.from === src.id && l.to === dst.id) || (l.from === dst.id && l.to === src.id));
+        if (!exists) {
+          const label = state.cableMode === 'trunk' ? '802.1Q Trunk' : state.cableMode === 'crossover' ? 'Crossover' : `VLAN ${dst.vlan}`;
+          state.links.push({ id: 'l_' + Date.now(), from: src.id, to: dst.id, type: state.cableMode, label });
+          addLog(`Connected ${src.name} ↔ ${dst.name} (${label}).`, 'log-ok');
+        }
+        state.cableSourceId = null;
+        renderLinks();
+        renderNodes();
+        updateCLI();
+        modeIndicator.textContent = `Cable (${state.cableMode}): Click first device to link`;
+      }
+      return;
+    }
+
+    state.selectedNodeId = id;
+    renderNodes();
+    renderInspector();
+    switchTab('inspector');
+  }
+
+  function spawnNode(type, x, y) {
+    const def = DEVICE_TYPES.find(d => d.type === type) || DEVICE_TYPES[3];
+    const id = 'n_' + (state.nextSeq++);
+    const meta = getVlanMeta(def.defaultVlan);
+    const oct = 20 + (state.nextSeq % 200);
+    const ipBase = meta.gw.split('.').slice(0, 3).join('.');
+    const node = {
+      id,
+      type,
+      name: `${def.prefix}-${state.nextSeq - 99}`,
+      vlan: def.defaultVlan,
+      ip: `${ipBase}.${oct}`,
+      mask: '255.255.255.0',
+      gw: meta.gw,
+      x: Math.max(60, Math.min(canvasWrapper.clientWidth - 60, x)),
+      y: Math.max(65, Math.min(canvasWrapper.clientHeight - 110, y))
+    };
+    state.nodes.push(node);
+    state.selectedNodeId = id;
+    renderNodes();
+    renderInspector();
+    updateCLI();
+    addLog(`Added ${node.name} (${node.ip}) on VLAN ${node.vlan}.`, 'log-info');
+  }
+
+  /* Drag & Drop from Left Palette onto Canvas */
+  canvasWrapper.addEventListener('dragover', (e) => e.preventDefault());
+  canvasWrapper.addEventListener('drop', (e) => {
+    e.preventDefault();
+    const type = e.dataTransfer.getData('text/plain');
+    if (!type) return;
+    const rect = canvasWrapper.getBoundingClientRect();
+    spawnNode(type, e.clientX - rect.left, e.clientY - rect.top);
+  });
+
+  canvasWrapper.addEventListener('click', () => {
+    if (!state.cableMode) {
+      state.selectedNodeId = null;
+      renderNodes();
+    }
+  });
+
+  /* ======================================================================
+   * 6. INSPECTOR PANEL
+   * ====================================================================== */
+  function renderInspector() {
+    const node = state.nodes.find(n => n.id === state.selectedNodeId);
+    if (!node) {
+      inspectorEl.innerHTML = `<div class="empty-state">Select any device on the canvas to inspect and edit its <strong>Name, VLAN ID, IP Address, Subnet Mask,</strong> and <strong>Default Gateway</strong>.</div>`;
+      return;
+    }
+    inspectorEl.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
+        ${getDeviceIcon(node.type, getVlanMeta(node.vlan).color)}
+        <div>
+          <div style="font-weight:700; font-size:13.5px;">${node.name}</div>
+          <div style="font-size:11px; color:var(--text-muted); text-transform:uppercase;">${node.type}</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Hostname / Label</label>
+        <input id="inp-name" type="text" value="${node.name}" />
+      </div>
+      <div class="form-group">
+        <label>Assigned VLAN</label>
+        <select id="inp-vlan">
+          ${VLAN_MAP.map(v => `<option value="${v.id}" ${node.vlan == v.id ? 'selected' : ''}>VLAN ${v.id} — ${v.admissions}</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>IP Address</label>
+        <input id="inp-ip" type="text" value="${node.ip}" />
+      </div>
+      <div class="form-group">
+        <label>Subnet Mask</label>
+        <input id="inp-mask" type="text" value="${node.mask}" />
+      </div>
+      <div class="form-group">
+        <label>Default Gateway</label>
+        <input id="inp-gw" type="text" value="${node.gw}" />
+      </div>
+      <div style="display:flex; gap:8px; margin-top:4px;">
+        <button class="btn btn-primary" id="btn-save-node" style="flex:1; justify-content:center;">Apply Changes</button>
+        <button class="btn btn-danger" id="btn-delete-node">Delete</button>
+      </div>
+    `;
+
+    document.getElementById('btn-save-node').addEventListener('click', () => {
+      node.name = document.getElementById('inp-name').value.trim() || node.name;
+      node.vlan = Number(document.getElementById('inp-vlan').value);
+      node.ip = document.getElementById('inp-ip').value.trim();
+      node.mask = document.getElementById('inp-mask').value.trim();
+      node.gw = document.getElementById('inp-gw').value.trim();
+      renderNodes();
+      renderLinks();
+      updateCLI();
+      showToast(`Updated ${node.name}`);
+      addLog(`Saved config for ${node.name} (VLAN ${node.vlan}, ${node.ip}).`, 'log-ok');
+    });
+
+    document.getElementById('btn-delete-node').addEventListener('click', () => {
+      state.links = state.links.filter(l => l.from !== node.id && l.to !== node.id);
+      state.nodes = state.nodes.filter(n => n.id !== node.id);
+      state.selectedNodeId = null;
+      renderLinks();
+      renderNodes();
+      renderInspector();
+      updateCLI();
+      addLog(`Deleted node ${node.name}.`, 'log-drop');
+    });
+  }
+
+  /* ======================================================================
+   * 7. CISCO IOS CLI GENERATOR
+   * ====================================================================== */
+  function generateCiscoCLI() {
+    const lines = [
+      '! ============================================================',
+      '! OmniVLAN Creator Hub — Admissions Office Edition',
+      '! Generated from Hospital VLAN Reference Template',
+      '! ============================================================',
+      'hostname SW-CORE-ADM',
+      'ip routing',
+      '!'
+    ];
+    VLAN_MAP.forEach(v => {
+      const slug = v.admissions.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
+      lines.push(`vlan ${v.id}`);
+      lines.push(` name ${slug}`);
+    });
+    lines.push('!');
+    VLAN_MAP.forEach(v => {
+      lines.push(`interface Vlan${v.id}`);
+      lines.push(` description Gateway - ${v.admissions}`);
+      lines.push(` ip address ${v.gw} 255.255.255.0`);
+      lines.push(` no shutdown`);
+      lines.push('!');
+    });
+    lines.push('! --- 802.1Q Trunk Uplinks ---');
+    lines.push('interface GigabitEthernet1/0/1');
+    lines.push(' description Trunk to R1-ADM-GATEWAY');
+    lines.push(' switchport mode trunk');
+    lines.push(' switchport trunk native vlan 99');
+    lines.push(' switchport trunk allowed vlan 10,20,30,40,50,99');
+    lines.push('!');
+    lines.push('! --- Access Port Assignments (Sample) ---');
+    state.nodes.filter(n => ['pc','laptop','server','ap','phone','printer'].includes(n.type)).forEach((n, idx) => {
+      lines.push(`interface FastEthernet0/${idx + 1}`);
+      lines.push(` description ${n.name} (${n.ip})`);
+      lines.push(' switchport mode access');
+      lines.push(` switchport access vlan ${n.vlan}`);
+      lines.push(' spanning-tree portfast');
+    });
+    lines.push('!');
+    lines.push('! --- Security ACLs Protecting Applicant DB (VLAN 20) ---');
+    lines.push('ip access-list extended ACL-PROTECT-APPLICANT-DB');
+    lines.push(' deny   ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255 log');
+    lines.push(' deny   ip 192.168.40.0 0.0.0.255 192.168.20.0 0.0.0.255 log');
+    lines.push(' permit tcp 192.168.10.0 0.0.0.255 host 192.168.20.10 eq 443');
+    lines.push(' permit tcp 192.168.30.0 0.0.0.255 host 192.168.20.10 eq 443');
+    lines.push(' permit ip any any');
+    lines.push('!');
+    lines.push('interface Vlan20');
+    lines.push(' ip access-group ACL-PROTECT-APPLICANT-DB in');
+    lines.push('end');
+    lines.push('write memory');
+    return lines.join('\n');
+  }
+
+  function updateCLI() {
+    cliOutputEl.textContent = generateCiscoCLI();
+  }
+
+  /* ======================================================================
+   * 8. LIVE PACKET FLOW SIMULATION
+   * ====================================================================== */
+  function animatePacket(fromId, toId, color, onDone) {
+    const a = state.nodes.find(n => n.id === fromId);
+    const b = state.nodes.find(n => n.id === toId);
+    if (!a || !b) { if (onDone) onDone(); return; }
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('r', '7');
+    dot.setAttribute('fill', color);
+    dot.setAttribute('stroke', '#FFFFFF');
+    dot.setAttribute('stroke-width', '2');
+    svgLayer.appendChild(dot);
+
+    const duration = 680;
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+      dot.setAttribute('cx', a.x + (b.x - a.x) * ease);
+      dot.setAttribute('cy', a.y + (b.y - a.y) * ease);
+      if (t < 1) requestAnimationFrame(step);
+      else { dot.remove(); if (onDone) onDone(); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function runPacketSimulation() {
+    if (state.isSimulating) return;
+    state.isSimulating = true;
+    modeIndicator.classList.add('mode-sim');
+    modeIndicator.textContent = 'Simulating ICMP Ping: Front Desk Kiosk → Applicant DB';
+    addLog('--- Starting ICMP Echo Request (VLAN 10 → VLAN 20) ---', 'log-info');
+
+    const seq = [
+      ['kiosk', 'acc1', '#7CB342', 'KIOSK-FRONT-1 sends ICMP frame (Access VLAN 10)'],
+      ['acc1',  'core', '#7E57C2', 'SW-ACC-1 tags frame 802.1Q VLAN 10 over Trunk'],
+      ['core',  'r1',   '#7E57C2', 'SW-CORE-ADM routes to R1-ADM-GATEWAY (Inter-VLAN)'],
+      ['r1',    'core', '#7CB342', 'Gateway approves policy & re-routes to VLAN 20'],
+      ['core',  'acc1', '#7CB342', '802.1Q VLAN 20 frame forwarded down Trunk'],
+      ['acc1',  'db',   '#8BC34A', 'SUCCESS: SRV-APPLICANT (192.168.20.10) received ICMP Echo! (RTT 2ms)']
+    ];
+
+    let i = 0;
+    function next() {
+      if (i >= seq.length) {
+        state.isSimulating = false;
+        modeIndicator.classList.remove('mode-sim');
+        modeIndicator.textContent = 'Select / Drag Mode — Click node to inspect';
+        return;
+      }
+      const [from, to, color, msg] = seq[i++];
+      addLog(msg, i === seq.length ? 'log-ok' : 'log-info');
+      animatePacket(from, to, color, next);
+    }
+    next();
+  }
+
+  function runAclDropDemo() {
+    if (state.isSimulating) return;
+    state.isSimulating = true;
+    addLog('--- ACL Security Test: Guest Wi-Fi (VLAN 50) → Applicant DB (VLAN 20) ---', 'log-drop');
+    animatePacket('ap', 'acc2', '#F59E0B', () => {
+      addLog('AP-GUEST-WIFI sends packet destined for 192.168.20.10 (VLAN 20)', 'log-muted');
+      animatePacket('acc2', 'core', '#E53935', () => {
+        addLog('DROPPED by ACL-PROTECT-APPLICANT-DB: deny ip 192.168.50.0/24 → 192.168.20.0/24 (log)', 'log-drop');
+        state.isSimulating = false;
+      });
+    });
+  }
+
+  /* ======================================================================
+   * 9. OFFLINE AI ASSISTANT
+   * ====================================================================== */
+  function appendMsg(html, isUser = false) {
+    const div = document.createElement('div');
+    div.className = `msg ${isUser ? 'msg-user' : 'msg-ai'}`;
+    div.innerHTML = html;
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function handleAIPrompt(raw) {
+    const text = raw.trim();
+    if (!text) return;
+    appendMsg(text, true);
+    const q = text.toLowerCase();
+
+    setTimeout(() => {
+      if (q.includes('cli') || q.includes('ios') || q.includes('config')) {
+        switchTab('cli');
+        appendMsg(`I generated the complete <strong>Cisco IOS CLI</strong> for the Admissions Office inside the <strong>Cisco CLI</strong> tab. It includes VLANs 10–99, 802.1Q trunks, SVIs, and the Applicant DB ACL.<pre>interface Vlan20\n description Applicant DB\n ip address 192.168.20.1 255.255.255.0\n ip access-group ACL-PROTECT-APPLICANT-DB in</pre>`);
+      } else if (q.includes('ping') || q.includes('simulat') || q.includes('flow')) {
+        appendMsg(`Launching live packet flow simulation on the canvas: <strong>KIOSK-FRONT-1 (VLAN 10) → Core L3 Switch → Gateway → SRV-APPLICANT (VLAN 20)</strong>.`);
+        runPacketSimulation();
+      } else if (q.includes('acl') || q.includes('security') || q.includes('lab')) {
+        appendMsg(`<strong>Testing Lab &amp; Guest Security ACLs:</strong><br/>Both <code>VLAN 40 (Testing Lab)</code> and <code>VLAN 50 (Guest Wi-Fi)</code> are explicitly denied access to <code>VLAN 20 (Applicant DB)</code>.<pre>deny ip 192.168.40.0 0.0.0.255 192.168.20.0 0.0.0.255 log\ndeny ip 192.168.50.0 0.0.0.255 192.168.20.0 0.0.0.255 log</pre>Click <em>"Test Guest → DB ACL Drop"</em> above the canvas to see it live.`);
+      } else if (q.includes('hospital') || q.includes('map')) {
+        document.getElementById('mapping-modal').classList.add('open');
+        appendMsg(`Opened the <strong>Hospital → Admissions VLAN Mapping Table</strong> so you can review how each hospital department template was accurately renamed.`);
+      } else {
+        appendMsg(`I've noted your request: <em>"${text}"</em>. For this Admissions Office template, you can drag any device from the left palette, connect 802.1Q trunks, or switch the <strong>Adapt Template</strong> dropdown to preview names for Marketing, DHRD, Admin, Registrar, Basic Education, or Psychology Lab.`);
+      }
+    }, 240);
+  }
+
+  /* ======================================================================
+   * 10. TABS, TOOLS & EXPORTERS
+   * ====================================================================== */
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
+  }
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  // Cable tool toggle
+  document.querySelectorAll('.cable-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.cable;
+      if (state.cableMode === mode) {
+        state.cableMode = null;
+        state.cableSourceId = null;
+        btn.classList.remove('active');
+        modeIndicator.classList.remove('mode-cable');
+        modeIndicator.textContent = 'Select / Drag Mode — Click node to inspect';
+      } else {
+        document.querySelectorAll('.cable-btn').forEach(b => b.classList.remove('active'));
+        state.cableMode = mode;
+        state.cableSourceId = null;
+        btn.classList.add('active');
+        modeIndicator.classList.add('mode-cable');
+        modeIndicator.textContent = `Cable (${mode}): Click first device to link`;
+      }
+      renderNodes();
+    });
+  });
+
+  document.getElementById('btn-clear-links').addEventListener('click', () => {
+    state.links = [];
+    renderLinks();
+    addLog('Cleared all links on canvas.', 'log-muted');
+  });
+
+  document.getElementById('btn-run-sim').addEventListener('click', runPacketSimulation);
+  document.getElementById('btn-sim-acl').addEventListener('click', runAclDropDemo);
+  document.getElementById('sim-console-toggle').addEventListener('click', () => {
+    document.getElementById('sim-console').classList.toggle('collapsed');
+  });
+
+  // Mapping Modal
+  const modal = document.getElementById('mapping-modal');
+  document.getElementById('btn-open-mapping').addEventListener('click', () => modal.classList.add('open'));
+  document.getElementById('btn-close-mapping').addEventListener('click', () => modal.classList.remove('open'));
+  modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+  // Reset
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    const def = getDefaultAdmissionsTopology();
+    state.nodes = def.nodes;
+    state.links = def.links;
+    state.selectedNodeId = null;
+    state.cableMode = null;
+    state.cableSourceId = null;
+    renderLinks();
+    renderNodes();
+    renderInspector();
+    updateCLI();
+    showToast('Admissions template reset');
+    addLog('Topology reset to default Admissions Office template.', 'log-info');
+  });
+
+  // AI Chat events
+  document.querySelectorAll('.chip-btn').forEach(c => c.addEventListener('click', () => handleAIPrompt(c.dataset.prompt)));
+  document.getElementById('btn-chat-send').addEventListener('click', () => {
+    handleAIPrompt(chatInput.value);
+    chatInput.value = '';
+  });
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { handleAIPrompt(chatInput.value); chatInput.value = ''; }
+  });
+
+  // Office Adaptation Dropdown Preview
+  document.getElementById('office-select').addEventListener('change', (e) => {
+    const o = OFFICE_ADAPTATIONS[e.target.value];
+    if (!o) return;
+    appendMsg(`<strong>Previewing VLAN Labels for: ${o.title}</strong><pre>VLAN 10 → ${o.v10}\nVLAN 20 → ${o.v20}\nVLAN 30 → ${o.v30}\nVLAN 40 → ${o.v40}\nVLAN 50 → ${o.v50}\nVLAN 99 → ${o.v99}</pre>`);
+  });
+
+  // Copy & Downloads
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  document.getElementById('btn-copy-cli').addEventListener('click', () => {
+    const ta = document.createElement('textarea');
+    ta.value = cliOutputEl.textContent;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showToast('Cisco IOS CLI copied to clipboard!');
+  });
+
+  document.getElementById('btn-export-txt').addEventListener('click', () => {
+    downloadFile('admissions_cisco_cli.txt', cliOutputEl.textContent, 'text/plain');
+    showToast('Exported admissions_cisco_cli.txt');
+  });
+
+  document.getElementById('btn-export-json').addEventListener('click', () => {
+    const payload = JSON.stringify({ office: 'Admissions Office', vlans: VLAN_MAP, nodes: state.nodes, links: state.links }, null, 2);
+    downloadFile('admissions_topology.json', payload, 'application/json');
+    showToast('Exported admissions_topology.json');
+  });
+
+  document.getElementById('btn-export-html').addEventListener('click', () => {
+    const htmlSnapshot = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    downloadFile('admissions_vlan_hub_snapshot.html', htmlSnapshot, 'text/html');
+    showToast('Exported standalone HTML snapshot!');
+  });
+
+  // Bootstrap
+  initStaticUI();
+  const def = getDefaultAdmissionsTopology();
+  state.nodes = def.nodes;
+  state.links = def.links;
+  renderLinks();
+  renderNodes();
+  updateCLI();
+})();
+</script>
+</body>
+</html>
